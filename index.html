@@ -1,0 +1,361 @@
+ 
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASKER - Kariyer ve Yaşam</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111810;color:#eee;font-family:Arial,sans-serif}
+main{max-width:550px;margin:auto;padding:16px 16px 100px}
+h1{letter-spacing:8px;color:#d8c79b;margin-bottom:5px}
+h2,h3{color:#d8c79b}
+header{text-align:center;padding:20px;background:#202b1e;border-radius:15px}
+.card{background:#202b1e;border:1px solid #394737;border-radius:12px;padding:15px;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#2b3927;padding:12px;border-radius:9px}
+small{color:#b5bdb0}
+strong{color:#d8c79b}
+button,input,select{font-size:16px;border-radius:8px;padding:13px;width:100%;margin:5px 0}
+button{background:#536747;color:white;border:1px solid #73846a;cursor:pointer}
+button:disabled{opacity:.4}
+input,select{background:#151e14;color:white;border:1px solid #56644f}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#202b1e;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:10}
+nav button{font-size:12px;padding:12px 2px;margin:2px}
+.bar{height:8px;background:#111810;border-radius:10px;overflow:hidden;margin:8px 0}
+.fill{height:100%;background:#91a777}
+.danger{background:#783d35}
+.gold{color:#d8c79b}
+.hidden{display:none}
+p{line-height:1.5}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>ASKER</h1>
+<small>KARİYER VE YAŞAM SİMÜLASYONU</small>
+<p>Her rütbenin bir bedeli,<br>her kararın bir sonucu var.</p>
+<small>V0.1 — Kurgusal simülasyon</small>
+</header>
+
+<section id="setup" class="card">
+<h2>Yeni Kariyer</h2>
+<input id="name" placeholder="Adınız ve soyadınız" maxlength="40">
+<label>Başlangıç yaşı</label>
+<input id="age" type="number" min="18" max="35" value="22">
+<label>Kariyer yolu</label>
+<select id="career">
+<option>Astsubay</option>
+<option>Subay</option>
+<option>Uzman Erbaş</option>
+<option>Sözleşmeli Er</option>
+</select>
+<label>Kuvvet</label>
+<select id="force">
+<option>Kara Kuvvetleri</option>
+<option>Deniz Kuvvetleri</option>
+<option>Hava Kuvvetleri</option>
+</select>
+<label>Meslek sınıfı</label>
+<select id="branch">
+<option>Tank</option>
+<option>Piyade</option>
+<option>Topçu</option>
+<option>Muhabere</option>
+<option>İkmal</option>
+<option>Bakım</option>
+</select>
+<button onclick="start()">Kariyere Başla</button>
+</section>
+
+<section id="game" class="hidden">
+<div id="summary" class="card"></div>
+<div id="screen"></div>
+</section>
+</main>
+
+<nav id="nav" class="hidden">
+<button onclick="page('base')">🛡️<br>Kışla</button>
+<button onclick="page('family')">👪<br>Aile</button>
+<button onclick="page('finance')">💰<br>Finans</button>
+<button onclick="page('career')">🎖️<br>Kariyer</button>
+<button onclick="page('profile')">👤<br>Profil</button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const key="asker_tycoon_v01";
+let s=null,tab="base";
+const cities=[
+{name:"Tekirdağ",rent:16000,hard:3,extra:0},
+{name:"İzmir",rent:23000,hard:2,extra:0},
+{name:"Kars",rent:10000,hard:5,extra:12000},
+{name:"Ankara",rent:20000,hard:3,extra:0},
+{name:"Şırnak",rent:11000,hard:5,extra:15000},
+{name:"Isparta",rent:13000,hard:2,extra:0},
+{name:"Erzurum",rent:12000,hard:4,extra:8000},
+{name:"İstanbul",rent:28000,hard:3,extra:3000},
+{name:"Samsun",rent:15000,hard:2,extra:0},
+{name:"Hatay",rent:14000,hard:4,extra:7000}
+];
+
+const ranks={
+"Astsubay":["Astsubay Çavuş","Astsubay Kıdemli Çavuş","Astsubay Üstçavuş","Astsubay Kıdemli Üstçavuş","Astsubay Başçavuş","Astsubay Kıdemli Başçavuş"],
+"Subay":["Teğmen","Üsteğmen","Yüzbaşı","Binbaşı","Yarbay","Albay"],
+"Uzman Erbaş":["Uzman Onbaşı","Uzman Çavuş"],
+"Sözleşmeli Er":["Sözleşmeli Er","Sözleşmeli Onbaşı","Sözleşmeli Çavuş"]
+};
+
+const commanders=[
+"Adaletli","Disiplinli","Otoriter",
+"Kayırmacı","Destekleyici","Tutarsız"
+];
+
+const events=[
+{title:"Fazladan mesai",
+text:"Amiriniz hafta sonu mesaisi verdi. Aile planınız aksadı.",
+options:[
+["Görevi tamamla",12,-10,5],
+["Uygun zamanda görüş",-5,-2,0]
+]},
+{title:"Mobbing",
+text:"Tekrarlanan küçümseyici davranışlara maruz kaldınız.",
+options:[
+["Olayları kaydet ve resmî başvuru yap",5,0,0],
+["Güvendiğin bir üstünden destek iste",-10,0,0],
+["Şimdilik sessiz kal",15,-5,0]
+]},
+{title:"Takdirname",
+text:"Başarılı çalışmalarınız nedeniyle takdir edildiniz.",
+options:[["Devam et",-10,10,5]]
+},
+{title:"Gece nöbeti",
+text:"Beklenmedik bir gece nöbeti görevi verildi.",
+options:[
+["Görevi tamamla",10,-8,3],
+["Dinlenme talebini bildir",2,0,0]
+]},
+{title:"Aile sorunları",
+text:"Yoğun çalışma temponuz nedeniyle ailenizle yeterince ilgilenemiyorsunuz.",
+options:[
+["Ailene zaman ayır",-10,10,0],
+["İşlerine öncelik ver",8,-10,3]
+]}
+];
+
+function clamp(v){return Math.max(0,Math.min(100,v))}
+function money(v){return Math.round(v).toLocaleString("tr-TR")+" ₺"}
+function year(){return Math.floor(s.day/360)}
+function city(){return cities[s.city]}
+function rank(){return ranks[s.career][s.rank]}
+function inflation(){return Math.pow(1.15,year())}
+function salary(){
+let base={"Astsubay":75000,"Subay":85000,"Uzman Erbaş":65000,"Sözleşmeli Er":50000}[s.career];
+return Math.round((base+s.rank*6000+city().extra)*inflation());
+}
+function expenses(){
+return Math.round((city().rent+12000+3500+5000+2500+3000+(s.married?10000:0)+s.children*5000)*inflation());
+}
+function save(){
+try{localStorage.setItem(key,JSON.stringify(s))}
+catch(e){alert("Kayıt yapılamadı. Tarayıcı depolamasını kontrol edin.")}
+}
+function start(){
+let name=$("name").value.trim();
+let age=Number($("age").value);
+if(!name||age<18||age>35||!Number.isInteger(age)){
+alert("Adınızı ve 18-35 arasında bir yaş girin.");return;
+}
+s={
+name,age,career:$("career").value,
+force:$("force").value,branch:$("branch").value,
+day:0,rank:0,city:0,money:30000,
+health:100,morale:85,stress:15,energy:100,
+score:80,xp:0,married:false,children:0,
+commander:commanders[0],event:null,
+retired:false,log:["Birliğinize katıldınız."]
+};
+save();show();
+}
+function show(){
+$("setup").classList.add("hidden");
+$("game").classList.remove("hidden");
+$("nav").classList.remove("hidden");
+render();
+}
+function note(t){
+s.log.unshift(t);
+s.log=s.log.slice(0,20);
+}
+function page(p){tab=p;render()}
+function stat(n,v){
+return '<div class="stat"><small>'+n+'</small><br><strong>'+v+'</strong></div>';
+}
+function bar(n,v){
+return '<small>'+n+' %'+v+'</small><div class="bar"><div class="fill" style="width:'+v+'%"></div></div>';
+}
+function activity(type){
+if(s.retired||s.event!==null)return;
+if(s.energy<15&&type!=="rest"){
+alert("Enerjiniz yetersiz. Dinlenmeniz gerekiyor.");return;
+}
+if(type==="sport"){
+s.health+=3;s.energy-=15;s.xp+=15;
+note("Spor eğitimi tamamlandı.");
+}
+if(type==="duty"){
+s.energy-=25;s.stress+=8;s.xp+=25;s.score+=1;
+note("Günlük görev tamamlandı.");
+}
+if(type==="training"){
+s.energy-=20;s.xp+=30;s.score+=1;
+note("Mesleki eğitim tamamlandı.");
+}
+if(type==="rest"){
+s.energy+=40;s.stress-=8;s.morale+=4;
+note("Dinlendiniz.");
+}
+nextDay();
+}
+function nextDay(){
+s.day++;
+s.energy+=8;
+if(s.stress>75){s.health-=2;s.morale-=2}
+if(s.day%30===0){
+let income=salary(),cost=expenses();
+s.money+=income-cost;
+note("Maaş: "+money(income)+" | Gider: "+money(cost));
+if(s.money<0){s.stress+=12;s.morale-=8}
+}
+if(s.day%720===0&&year()<40){
+let old=s.city;
+s.city=(old+1+Math.floor(Math.random()*(cities.length-1)))%cities.length;
+s.commander=commanders[Math.floor(Math.random()*commanders.length)];
+s.money-=10000*inflation();
+s.stress+=10;
+note("Tayin: "+city().name+". Yeni amir: "+s.commander);
+alert("Yeni görev yeriniz: "+city().name);
+}
+let limits=[0,3,6,12,18,24];
+if(s.rank<ranks[s.career].length-1 &&
+year()>=limits[s.rank+1]&&s.score>=70&&s.xp>=(s.rank+1)*1000){
+s.rank++;note("Terfi ettiniz: "+rank());
+}
+if(year()>=40){
+s.retired=true;
+note("40 yıllık kariyeriniz tamamlandı.");
+}
+if(!s.retired&&Math.random()<0.08){
+s.event=Math.floor(Math.random()*events.length);
+}
+normalize();save();render();
+}
+function normalize(){
+["health","morale","stress","energy","score"].forEach(k=>s[k]=clamp(s[k]));
+}
+function decide(i){
+if(s.event===null)return;
+let o=events[s.event].options[i];
+s.stress+=o[1];s.morale+=o[2];s.score+=o[3];
+note(o[0]);s.event=null;
+normalize();save();render();
+}
+function marry(){
+if(s.married||s.retired)return;
+let cost=150000*inflation();
+if(s.money<cost){alert("Evlilik için yeterli birikiminiz yok.");return}
+if(confirm("Düğün ve ev kurma maliyeti: "+money(cost)+". Onaylıyor musunuz?")){
+s.money-=cost;s.married=true;s.morale+=15;
+note("Evlendiniz.");normalize();save();render();
+}
+}
+function child(){
+if(!s.married||s.retired||s.children>=4)return;
+s.children++;s.morale+=5;
+note("Ailenize yeni bir çocuk katıldı.");
+normalize();save();render();
+}
+function fast(){
+for(let i=0;i<30;i++){
+if(s.event!==null||s.retired)break;
+s.energy-=5;s.xp+=10;
+nextDay();
+}
+}
+function render(){
+$("summary").innerHTML=
+'<h2>'+rank()+'</h2><p>'+city().name+
+' • Hizmet yılı '+year()+' • Gün '+(s.day%360+1)+'</p>'+
+'<div class="grid">'+stat("Bakiye",money(s.money))+
+stat("Yaş",s.age+year())+
+stat("Maaş",money(salary()))+
+stat("Sicil",s.score+"/100")+'</div>';
+let h="";
+if(s.retired){
+$("screen").innerHTML='<div class="card"><h2>Emekli Oldunuz</h2><p>40 yıllık kariyeriniz tamamlandı.</p><p>Son rütbe: '+rank()+'</p><p>Birikim: '+money(s.money)+'</p><button onclick="resetGame()">Yeni kariyer</button></div>';
+return;
+}
+if(s.event!==null){
+let e=events[s.event];
+h+='<div class="card"><h2>'+e.title+'</h2><p>'+e.text+'</p>';
+e.options.forEach((o,i)=>h+='<button onclick="decide('+i+')">'+o[0]+'</button>');
+h+='</div>';
+}
+if(tab==="base"){
+h+='<div class="card"><h3>Personel Durumu</h3>'+
+bar("Sağlık",s.health)+bar("Enerji",s.energy)+
+bar("Moral",s.morale)+bar("Stres",s.stress)+'</div>';
+let disabled=s.event!==null?" disabled":"";
+h+='<div class="card"><h3>Günlük Faaliyetler</h3>'+
+'<button'+disabled+' onclick="activity(\'sport\')">🏃 Spor eğitimi</button>'+
+'<button'+disabled+' onclick="activity(\'duty\')">🛡️ Günlük görev</button>'+
+'<button'+disabled+' onclick="activity(\'training\')">📚 Mesleki eğitim</button>'+
+'<button'+disabled+' onclick="activity(\'rest\')">🛏️ Dinlen</button>'+
+'<button'+disabled+' onclick="fast()">⏩ 30 güne kadar ilerle</button></div>';
+}
+if(tab==="family"){
+h+='<div class="card"><h2>Aile Hayatı</h2><p>Medeni durum: '+
+(s.married?"Evli":"Bekâr")+'</p><p>Çocuk sayısı: '+s.children+'</p>';
+if(!s.married)h+='<button onclick="marry()">Evlen — '+money(150000*inflation())+'</button>';
+else if(s.children<4)h+='<button onclick="child()">Çocuk sahibi ol</button>';
+h+='</div>';
+}
+if(tab==="finance"){
+h+='<div class="card"><h2>Aylık Bütçe</h2><p>Maaş: '+money(salary())+
+'</p><p>Kira: '+money(city().rent*inflation())+
+'</p><p>Toplam gider: '+money(expenses())+
+'</p><p>Ay sonunda kalan: <strong>'+money(salary()-expenses())+
+'</strong></p><p>Birikim / Borç: '+money(s.money)+'</p></div>';
+}
+if(tab==="career"){
+h+='<div class="card"><h2>Askerî Kariyer</h2><p>'+s.force+
+'</p><p>Sınıf: '+s.branch+'</p><p>Rütbe: '+rank()+
+'</p><p>Tecrübe: '+s.xp+' XP</p><p>Amir karakteri: '+s.commander+
+'</p><p>Görev zorluğu: '+city().hard+'/5</p><p>Sonraki tayine: '+
+(720-s.day%720)+' gün</p><p>Emekliliğe: '+(14400-s.day)+' gün</p></div>';
+}
+if(tab==="profile"){
+h+='<div class="card"><h2>Personel Profili</h2><p id="playerName"></p>'+
+'<p>Yaş: '+(s.age+year())+'</p><p>Hizmet: '+year()+' yıl</p>'+
+'<button onclick="save();alert(\'Oyun kaydedildi.\')">Oyunu Kaydet</button>'+
+'<button class="danger" onclick="resetGame()">Kariyeri Sıfırla</button></div>';
+}
+h+='<div class="card"><h3>Günlük Kayıtları</h3>'+
+s.log.slice(0,5).map(x=>'<p><small>• '+x+'</small></p>').join("")+'</div>';
+$("screen").innerHTML=h;
+if($("playerName"))$("playerName").textContent=s.name;
+}
+function resetGame(){
+if(confirm("Tüm kariyer ilerlemeniz silinecek. Emin misiniz?")){
+localStorage.removeItem(key);location.reload();
+}
+}
+try{
+let data=localStorage.getItem(key);
+if(data){s=JSON.parse(data);show()}
+}catch(e){console.log(e)}
+</script>
+</body>
+</html>
