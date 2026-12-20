@@ -1,5 +1,15 @@
 [
   {
+    "title": "V0.9.22",
+    "date": "2026-12-20",
+    "body": "Otomasyon merkezine açılır kategoriler, paket ayrıntıları ve abonelik yenileme iptali eklendi."
+  },
+  {
+    "title": "V0.9.21",
+    "date": "2026-12-20",
+    "body": "Ana sayfaya toplu otomasyon merkezi, spor, sınav hazırlığı ve günlük görev otomasyonları eklendi."
+  },
+  {
     "title": "V0.9.20",
     "date": "2026-12-20",
     "body": "Mesleki eğitim otomasyonu (+0,50 EXP/dakika), otomasyon anahtarları, kısa Al butonu ve merkezi sürüm göstergesi eklendi."
