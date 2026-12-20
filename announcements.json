@@ -1,5 +1,10 @@
 [
   {
+    "title": "V0.9.5",
+    "date": "2026-12-20",
+    "body": "Duyuru yenileme düğmesi ve kuvvete uyumlu bildirim renkleri güncellendi."
+  },
+  {
     "title": "V0.9.4",
     "date": "2026-12-20",
     "body": "Oyun bildirimleri açılır ve kapanır geçmiş bölümünde toplandı. Canlı duyuru sayacı korundu."
