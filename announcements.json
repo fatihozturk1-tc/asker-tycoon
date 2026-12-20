@@ -1,5 +1,10 @@
 [
   {
+    "title": "V0.9.4",
+    "date": "2026-12-20",
+    "body": "Oyun bildirimleri açılır ve kapanır geçmiş bölümünde toplandı. Canlı duyuru sayacı korundu."
+  },
+  {
     "title": "V0.9.3 Beta 3",
     "date": "2026-12-20",
     "body": "Oyun içi bildirimlere canlı duyurular ve okunmamış duyuru sayacı eklendi."
