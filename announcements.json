@@ -1,5 +1,15 @@
 [
   {
+    "title": "V0.9.15",
+    "date": "2026-12-20",
+    "body": "Üst makamlar için 10.000 ve 20.000 kazanılmış TB şartı, kuvvete uyumlu görev ve menü renkleri eklendi."
+  },
+  {
+    "title": "V0.9.14",
+    "date": "2026-12-20",
+    "body": "Kuvvete uyumlu arayüz ve makama göre değişen üst komuta zinciri eklendi."
+  },
+  {
     "title": "V0.9.13 – Kayıt ekranı",
     "date": "2026-12-20",
     "body": "Karakter portreleri ve kuvvet ikonları iki sütunlu kayıt ekranında birleştirildi."
