@@ -1,5 +1,10 @@
 [
   {
+    "title": "V0.9.23",
+    "date": "2026-12-20",
+    "body": "Dosyadan geri yükle, önceki yedekten kurtar ve geri getir butonları tüm kuvvetlerde kırmızı olarak düzenlendi."
+  },
+  {
     "title": "V0.9.22",
     "date": "2026-12-20",
     "body": "Otomasyon merkezine açılır kategoriler, paket ayrıntıları ve abonelik yenileme iptali eklendi."
