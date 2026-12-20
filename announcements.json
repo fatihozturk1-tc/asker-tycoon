@@ -1,5 +1,10 @@
 [
   {
+    "title": "V0.9.16",
+    "date": "2026-12-20",
+    "body": "Karakter portreli kariyer ekranı, kuvvete özel devam butonu, yeşil giriş duyuruları ve makam şartlarında rütbe işaretleri."
+  },
+  {
     "title": "V0.9.15",
     "date": "2026-12-20",
     "body": "Üst makamlar için 10.000 ve 20.000 kazanılmış TB şartı, kuvvete uyumlu görev ve menü renkleri eklendi."
